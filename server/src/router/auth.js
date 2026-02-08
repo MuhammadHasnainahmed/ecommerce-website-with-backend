@@ -124,6 +124,66 @@ authRouter.post('/logout', (req, res) => {
     }
 })
 
+/**
+ * ROUTE: Get All Users (Superadmin only)
+ * ACCESS: Sirf Superadmin ke liye
+ * RETURNS: Tamaam users without passwords
+ */
+authRouter.get("/all-users", AuthMiddleware, isSuperAdmin, async (req, res) => {
+    try {
+        // Sab users ko fetch karo aur password ko exclude karo
+        const users = await User.find({}, { password: 0 });
+
+        if (!users || users.length === 0) {
+            return res.json({ message: "Koi user nahi mila", users: [] });
+        }
+
+        res.status(200).json({ 
+            message: "Sab users successfully fetch ho gaye!", 
+            totalUsers: users.length,
+            users: users 
+        });
+
+    } catch (error) {
+        res.status(400).json({ message: "Galti ho gayi", error: error.message });
+    }
+});
+
+/**
+ * ROUTE: Delete User (Superadmin only)
+ * ACCESS: Sirf Superadmin ke liye
+ * SAFETY: Superadmin apna account delete nahi kar sakta
+ */
+authRouter.delete("/delete-user/:userId", AuthMiddleware, isSuperAdmin, async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const superadminId = req.user._id.toString();
+
+        // Safety Check: Superadmin apna account delete nahi kar sakte
+        if (userId === superadminId) {
+            throw new Error("Superadmin apna account khud delete nahi kar sakta!");
+        }
+
+        // User ko dhoondo aur delete karo
+        const deletedUser = await User.findByIdAndDelete(userId);
+
+        if (!deletedUser) {
+            throw new Error("User nahi mila ya pehle se delete ho chuka hai");
+        }
+
+        res.status(200).json({ 
+            message: "User deleted successfully", 
+            deletedUser: {
+                id: deletedUser._id,
+                name: deletedUser.name,
+                email: deletedUser.email
+            }
+        });
+
+    } catch (error) {
+        res.status(400).json({ message: "Galti ho gayi", error: error.message });
+    }
+});
 
 module.exports = {
     authRouter

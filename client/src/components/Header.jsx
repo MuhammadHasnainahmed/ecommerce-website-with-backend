@@ -28,10 +28,14 @@ export function Header() {
 
   // ⭐ STEP 2: Logout function
   const handleLogout = () => {
+    // Step 1: Clear user from localStorage
     localStorage.removeItem("user");
-    // Agar aapka backend logout route hai to usey bhi yahan call kar sakte hain
-    window.location.reload(); // Page refresh taaki state clear ho jaye
-    navigate('/login');
+    
+    // Step 2: Navigate to login page with replace to prevent back navigation
+    navigate('/', { replace: true });
+    
+    // Step 3: Reload page to reset all auth states and protected routes
+    window.location.reload();
   };
 
   return (
@@ -58,6 +62,16 @@ export function Header() {
               className="text-[var(--color-accent)] font-bold hover:underline transition-all"
             >
               + Add Product
+            </Link>
+          )}
+
+          {/* ⭐ Manage Users Link (Only for Superadmin) ⭐ */}
+          {user && user.role === 'superadmin' && (
+            <Link 
+              to="/admin/manage-users" 
+              className="text-[var(--color-accent)] font-bold hover:underline transition-all"
+            >
+              👥 Manage Users
             </Link>
           )}
         </nav>

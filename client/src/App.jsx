@@ -11,7 +11,8 @@ import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Cart from './pages/Cart'
 // 1. Naya page import karein
-import AddProduct from './pages/AddProduct' 
+import AddProduct from './pages/AddProduct'
+import ManageUsers from './pages/ManageUsers' 
 
 const router = createBrowserRouter([
   {
@@ -23,7 +24,8 @@ const router = createBrowserRouter([
         { path: "products/:id", element: <ProductDetail /> },
         { path: "cart", element: <Cart /> },
         // 2. Admin wala path yahan add karein
-        { path: "admin/add-product", element: <AddProduct /> } 
+        { path: "admin/add-product", element: <AddProduct /> },
+        { path: "admin/manage-users", element: <ManageUsers /> } 
     ]
   },
   {
